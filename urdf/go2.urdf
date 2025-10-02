@@ -42,6 +42,45 @@ Stephen Brawner (brawner@gmail.com)
       </geometry>
     </collision>
   </link>
+   <!-- 新增：龟壳部件的link，包含可视化（DAE）和碰撞（半圆柱体） -->
+  <link name="tortoise_shell_link">
+    <!-- 1. 惯性参数：若不用于高精度物理仿真，可设为0（避免计算负担） -->
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.61" /> <!-- 可根据龟壳实际重量调整，单位kg -->
+      <inertia ixx="0.0109" ixy="-0.0001" ixz="-0.00031" iyy="0.0109" iyz="0.0024" izz="0.0019" />
+    </inertial>
+
+    <!-- 2. 可视化：引用“狗龟壳.dae”模型 -->
+    <visual>
+      <origin xyz="-0.1 0 -0.07" rpy="0 0 1.57" /> <!-- 若DAE模型原点偏移，可调整此处xyz/rpy -->
+      <geometry>
+        <!-- 替换为你的“狗龟壳.dae”实际路径，需与base的DAE路径格式一致 -->
+        <mesh filename="../dae/shell.dae" />
+      </geometry>
+      <material name="tortoise_shell_material">
+        <color rgba="0.3 0.2 0.1 1" /> <!-- 棕色（可根据需求修改rgba值） -->
+      </material>
+    </visual>
+
+    <!-- 3. 碰撞模型：半圆柱体（贴合base长方体上方） -->
+    <collision>
+      <!-- 半圆柱体原点：x=0,y=0,z=0.05（半圆柱高度的一半，确保底部与base顶部对齐） -->
+      <origin xyz="0 0 -0.05" rpy="0 1.5707963267948966 0" /> 
+      <!-- rpy=1.5708（π/2弧度）：将圆柱体绕x轴旋转90°，变为“躺倒”的半圆柱体，贴合base顶面 -->
+      <geometry>
+        <!-- 半圆柱体参数：radius=0.2（半径，略大于base的x方向长度0.3762的一半），length=0.0935（长度，与base的y方向长度一致） -->
+        <cylinder radius="0.07" length="0.22" />
+      </geometry>
+    </collision>
+  </link>
+  <!-- 新增：连接龟壳与base的关节（固定类型） -->
+  <joint name="tortoise_shell_to_base_joint" type="fixed">
+    <parent link="base" /> <!-- 父部件：底座base -->
+    <child link="tortoise_shell_link" /> <!-- 子部件：龟壳 -->
+    <origin xyz="0 0 0.114" rpy="0 0 0" /> <!-- 龟壳相对base的位置（z=0.114贴合base顶部） -->
+    <axis xyz="0 0 0" /> <!-- fixed类型关节无需运动轴，设为0即可 -->
+  </joint>
   <link
     name="Head_upper">
     <inertial>
@@ -49,7 +88,7 @@ Stephen Brawner (brawner@gmail.com)
         xyz="0 0 0"
         rpy="0 0 0" />
       <mass
-        value="0.001" />
+        value="0.4" />
       <inertia
         ixx="9.6e-06"
         ixy="0"
@@ -80,44 +119,7 @@ Stephen Brawner (brawner@gmail.com)
     <axis
       xyz="0 0 0" />
   </joint>
-  <link
-    name="Head_lower">
-    <inertial>
-      <origin
-        xyz="0 0 0"
-        rpy="0 0 0" />
-      <mass
-        value="0.001" />
-      <inertia
-        ixx="9.6e-06"
-        ixy="0"
-        ixz="0"
-        iyy="9.6e-06"
-        iyz="0"
-        izz="9.6e-06" />
-    </inertial>
-    <collision>
-      <origin
-        xyz="0 0 0"
-        rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.047" />
-      </geometry>
-    </collision>
-  </link>
-  <joint
-    name="Head_lower_joint"
-    type="fixed" dont_collapse="true">
-    <origin
-      xyz="0.008 0 -0.07"
-      rpy="0 0 0" />
-    <parent
-      link="Head_upper" />
-    <child
-      link="Head_lower" />
-    <axis
-      xyz="0 0 0" />
-  </joint>
+
   <link
     name="FL_hip">
     <inertial>
